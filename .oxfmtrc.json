@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "singleQuote": true,
+  "trailingComma": "es5",
+  "quoteProps": "consistent",
+  "arrowParens": "avoid",
+  "bracketSameLine": true,
+  "sortImports": {
+    "groups": ["builtin", "external", "internal", ["parent", "sibling", "index"], "unknown", "type"],
+    "internalPattern": ["~/"],
+    "newlinesBetween": true
+  },
+  "ignorePatterns": ["node_modules", "dist", "styled-system", "tools", "bun.lock", "**/*.json", "**/*.svg"]
+}

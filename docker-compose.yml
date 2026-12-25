@@ -1,0 +1,22 @@
+services:
+  portfolio:
+    image: ghcr.io/dominnya/brc-portfolio:latest
+    # Local only: CI pushes the image and deploys run with --no-build
+    build: .
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${PORT:-1305}:1305'
+    environment:
+      PORT: 1305
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'bun',
+          '-e',
+          "fetch('http://localhost:1305/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s

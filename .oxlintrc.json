@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  "jsPlugins": ["./lint/constitution.js"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "env": { "browser": true, "es2024": true },
+  "ignorePatterns": ["node_modules", "dist", "styled-system", "tools"],
+  "rules": {
+    "max-lines": ["error", { "max": 200 }],
+    "max-lines-per-function": ["error", { "max": 50 }],
+    "max-depth": ["error", { "max": 3 }],
+    "max-nested-callbacks": ["error", { "max": 3 }],
+    "max-params": ["error", { "max": 4 }],
+    "id-length": ["error", { "min": 2, "properties": "never", "exceptions": ["_"] }],
+    "func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "no-param-reassign": "error",
+    "sort-imports": ["error", { "ignoreCase": true, "ignoreDeclarationSort": true }],
+    "no-console": ["error", { "allow": ["info", "warn"] }],
+    "no-restricted-imports": ["error", { "patterns": [{ "regex": "^\\.{1,2}/", "message": "Import through ~/ instead." }] }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "oxc/no-map-spread": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/explicit-module-boundary-types": "error",
+    "constitution/no-let": "error",
+    "constitution/no-loops": "error",
+    "constitution/no-classes": "error",
+    "constitution/no-push": "error",
+    "constitution/no-member-assignment": "error",
+    "constitution/no-export-lists": "error",
+    "constitution/no-em-dash": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/liquid/distance-field.ts"],
+      "rules": {
+        "constitution/no-let": "off",
+        "constitution/no-loops": "off",
+        "constitution/no-member-assignment": "off"
+      }
+    }
+  ]
+}

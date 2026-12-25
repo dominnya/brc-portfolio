@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Generated
+dist
+styled-system
+
+# Misc
+.DS_Store
+__pycache__
+*.log
+
+# Spray styles that are not on the site
+tools/sprays/unused
+
+# AI
+CLAUDE.md
