@@ -37,12 +37,14 @@ export function createStage(): Stage {
     outfit,
     toggleFreeze: () => {
       const on = !frozen();
+
       setFrozen(on);
       liquid.freeze(on);
       trick(on ? 'freeze' : 'thaw');
     },
     wear: (name, swatch) => {
       if (name === outfit()) return;
+
       trick(`${name} swap`);
       wear(name, swatch);
     },

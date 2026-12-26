@@ -1,45 +1,23 @@
 import { For } from 'solid-js';
-import { css, cva } from 'styled-system/css';
+
+import * as styles from '~/components/actions.styles';
 
 import type { JSX } from '@solidjs/web';
 import type { Link } from '~/content/links';
 
-const row = css({ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 'sm', marginTop: 'lg' });
+interface ActionsProps {
+  readonly links: readonly Link[];
+  readonly layout: 'row' | 'list';
+}
 
-/** The same bulge as the selected row on the phone: round on the left, cut on the right. */
-const button = cva({
-  base: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    minHeight: '48px',
-    paddingInline: 'lg',
-    border: '2px solid {colors.accent}',
-    borderRadius: '24px 4px 4px 24px',
-    fontFamily: 'menu',
-    fontSize: 'sm',
-    lineHeight: '1',
-    textDecoration: 'none',
-    whiteSpace: 'nowrap',
-    transition: 'transform 260ms {easings.out}',
-    _hover: { transform: 'translateX(6px)' },
-    _active: { transform: 'translateX(2px)' },
-  },
-  variants: {
-    look: {
-      solid: { background: 'accent', color: 'accentInk' },
-      hollow: { background: 'transparent', color: 'accent' },
-    },
-  },
-});
-
-/** A row of links. The first one stands out. */
-export function Actions(props: { readonly links: readonly Link[] }): JSX.Element {
+/** What to do next, as links. */
+export function Actions(props: ActionsProps): JSX.Element {
   return (
-    <p class={row}>
+    <p class={styles.groups[props.layout]} data-layout={props.layout}>
       <For each={props.links}>
-        {(link, index) => (
-          <a class={button({ look: index() === 0 ? 'solid' : 'hollow' })} href={link.href}>
-            {link.label}
+        {({ label, href }) => (
+          <a class={styles.link} href={href} data-last={label.at(-1)}>
+            {label}
           </a>
         )}
       </For>

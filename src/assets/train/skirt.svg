@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 150" preserveAspectRatio="none">
+  <g stroke="#2b4247" stroke-width="3" stroke-linejoin="round">
+    <path fill="#aab4c0" d="M1.500 1.500h997v51H828l-76 96H248l-76-96H1.500z"/>
+    <path fill="none" d="M136 2v50M864 2v50M222 2v84M778 2v84M500 2v108M264 110h472M470 110v36M530 110v36"/>
+  </g>
+  <path fill="none" stroke="#d3dae1" stroke-width="3" d="M5 14v35M140 14v35h30M226 14v84M504 14v93M782 14v64M868 14v35h127M268 114h199M534 114h196"/>
+  <path fill="#4a5f66" d="M3 3h994v9H3z"/>
+  <path fill="#e6ecef" d="M256 140h488l-6 7H262z"/>
+  <path fill="#2b4247" d="M434 122h12v8l-6 6-6-6zM554 122h12v8l-6 6-6-6z"/>
+  <g fill="#dc9a3c" stroke="#7c3a12" stroke-width="3" stroke-linejoin="round">
+    <path d="M160 52h44l78 97h-44zM840 52h-44l-78 97h44z"/>
+  </g>
+  <path fill="none" stroke="#f3c26d" stroke-width="4" d="M168 56l70 88M832 56l-70 88"/>
+</svg>

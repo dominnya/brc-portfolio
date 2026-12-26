@@ -36,13 +36,17 @@ export function createTrain(first: string): Train {
 
   const ref = whenMounted<HTMLElement>(track => {
     const stop = new AbortController();
+
     const look = (): void => {
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+
       setCurrent((atEnd ? carsOf(track).at(-1)! : carNear(track, track.scrollLeft)).id);
     };
+
     track.addEventListener('scroll', look, { passive: true, signal: stop.signal });
     dragTrain(track, { hold: setHeld, coast: place => ride(carNear(track, place)), signal: stop.signal });
     look();
+
     return () => stop.abort();
   });
 

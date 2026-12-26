@@ -11,6 +11,20 @@ import { media } from '~/utils/media';
 
 import type { JSX } from '@solidjs/web';
 
+type OnCross = (entry: IntersectionObserverEntry) => void;
+
+/** Watches the hero come and go, and every section reach the middle of the screen. */
+function watchSections(onHero: OnCross, onMiddle: OnCross): () => void {
+  const sections = [...document.querySelectorAll('main > section')];
+
+  const stops = [
+    watchCrossing(sections[0]!, onHero, { threshold: 0.55 }),
+    ...sections.map(section => watchCrossing(section, onMiddle, { rootMargin: '-45% 0px -50%' })),
+  ];
+
+  return () => stops.forEach(stop => stop());
+}
+
 /** The flip phone: the site navigation. */
 export function Phone(): JSX.Element {
   const [up, setUp] = createSignal(true);
@@ -18,23 +32,23 @@ export function Phone(): JSX.Element {
   const flight = followScroll(watchFlight, 0.08);
 
   // Up while the hero is on screen, tucked away for the rest of the page.
-  const flip = ({ isIntersecting }: IntersectionObserverEntry): void =>
-    void (media.small.matches || setUp(isIntersecting));
-  const spy = ({ isIntersecting, target }: IntersectionObserverEntry): void =>
-    void (isIntersecting && setCurrent(target.id));
+  const flip = ({ isIntersecting }: IntersectionObserverEntry): void => {
+    if (!media.small.matches) setUp(isIntersecting);
+  };
+
+  const spy = ({ isIntersecting, target }: IntersectionObserverEntry): void => {
+    if (isIntersecting) setCurrent(target.id);
+  };
 
   onSettled(() => {
     setUp(!media.small.matches);
-    const sections = [...document.querySelectorAll('main > section')];
-    const stops = [
-      watchCrossing(sections[0]!, flip, { threshold: 0.55 }),
-      ...sections.map(section => watchCrossing(section, spy, { rootMargin: '-45% 0px -50%' })),
-    ];
-    return () => stops.forEach(stop => stop());
+
+    return watchSections(flip, spy);
   });
 
   const closeOnEscape = (event: KeyboardEvent & { readonly currentTarget: HTMLElement }): void => {
     if (event.key !== 'Escape') return;
+
     setUp(false);
     event.currentTarget.querySelector('button')?.focus();
   };

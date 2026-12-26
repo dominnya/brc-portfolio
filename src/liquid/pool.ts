@@ -25,7 +25,9 @@ export function measure(view: View): void {
 /** Takes a window's canvas away. */
 export function release(view: View): void {
   if (!view.engine) return;
+
   view.engine.canvas.remove();
+
   patch(view.engine, { view: null });
   patch(view, { engine: null });
 }
@@ -33,11 +35,16 @@ export function release(view: View): void {
 const watchContext = (world: World, engine: Engine): void => {
   engine.canvas.addEventListener('webglcontextlost', () => {
     const { view } = engine;
+
     patch(engine, { lost: true });
+
     if (!view) return;
+
     release(view);
+
     setTimeout(() => {
       if (view.near) lend(world, view);
+
       redraw(world);
     }, RECOVERY);
   });
@@ -46,8 +53,10 @@ const watchContext = (world: World, engine: Engine): void => {
 /** Adds one more canvas to the pool, and hands it to whoever waits for one. */
 export async function buildEngine(world: World): Promise<void> {
   const engine = await createEngine();
+
   watchContext(world, engine);
   patch(world, { engines: [...world.engines, engine], building: null, software: world.software || engine.software });
+
   serve(world);
   redraw(world);
 }
@@ -63,16 +72,22 @@ export function serve(world: World): void {
 /** Puts a canvas into a window, already painted: an empty one never shows. */
 export function lend(world: World, view: View): void {
   if (view.engine || !view.width) return;
+
   const alive = world.engines.filter(engine => !engine.lost);
   const free = alive.find(engine => !engine.view);
+
   if (!free) {
     // One at a time. The next one is asked for when this one is ready.
     if (alive.length < POOL_SIZE && !world.building) patch(world, { building: buildEngine(world).catch(reportOff) });
+
     return;
   }
+
   measure(view);
+
   patch(free, { view });
   patch(view, { engine: free, box: null });
+
   fitEngine(free, view, world.governor.level);
   drawView(world, free, view, isPaused(world));
   view.mark.before(free.canvas);
@@ -81,9 +96,21 @@ export function lend(world: World, view: View): void {
 /** Catches up with a window that changed size or lettering. */
 export function refit(world: World, view: View): void {
   const { clientWidth: width, clientHeight: height } = view.mark;
+
   if (width !== view.width || height !== view.height) patch(view, { width, height, stale: true });
-  if (!view.engine) return view.near || view.held ? lend(world, view) : undefined;
-  if (!width || !height) return release(view);
+
+  if (!view.engine) {
+    if (view.near || view.held) lend(world, view);
+
+    return;
+  }
+
+  if (!width || !height) {
+    release(view);
+
+    return;
+  }
+
   measure(view);
   fitEngine(view.engine, view, world.governor.level);
   redraw(world);

@@ -32,8 +32,11 @@ export function LiveCanvas<State>(props: LiveCanvasProps<State>): JSX.Element {
 
   const stage = createMemo(() => {
     const element = canvas();
+
     if (!element) return null;
+
     const { create, size, bleed, old } = props;
+
     return stagePiece({
       canvas: element,
       piece: create(),
@@ -43,11 +46,14 @@ export function LiveCanvas<State>(props: LiveCanvasProps<State>): JSX.Element {
       isSoftware: liquid.isSoftware,
     });
   });
+
   createEffect(
     () => (props.running ? stage() : null),
     running => {
       if (!running) return undefined;
+
       setLive(true);
+
       return running.play();
     }
   );

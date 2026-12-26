@@ -7,16 +7,36 @@ Based on the official screenshots and trailers on the [Steam page](https://store
 | In the game                                                 | On the page                                                               |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Gameplay HUD: REP counter, phone in the corner, trick combo | `hero`, `phone`, `combo`. REP is the star count across my own repos.      |
-| Trains and whole-car graffiti                               | `work`: one car per project, readable text on the platform                |
-| Dot combos: connect dots in a circle to pick a piece        | `stack`: connect technologies, find the projects built with them          |
+| The monorail, and graffiti on its cars                      | `work`: one car per project, readable text on the platform                |
+| Dot combos: connect dots in a circle to pick a piece        | `stack`: connect technologies, and a project's graffiti gets sprayed on   |
+| An empty graffiti spot: orange swirls with gaps             | The circle in `stack`: `empty` in `LiquidCanvas`, `theme/spot.ts`         |
+| Painting: targets of two cells, and see-through bands       | `stack/Cell.tsx`, `Trail.tsx`: yellow inside means it leads to a graffiti |
 | Grinding on rails, with a star-shaped spark                 | `jobs/rail.ts`                                                            |
 | Graffiti pieces: a flat coat first, then the picture        | `jobs/sprays`: one piece per company                                      |
 | Character intros on a checkerboard floor under a liquid sky | `about`                                                                   |
 | Flip phone                                                  | `phone` and `contact`. The minimap became a flight from Kazan to Tbilisi. |
-| Outfit menu: marble, yellow lists, a hollow selected item   | `outfits`, and the list of stops in `work`                                |
-| Hovered links repeat their last letter: Shakespeareeee      | `stop` in `work/work.styles.ts`                                           |
+| Outfit menu: marble, yellow lists, a hollow selected item   | `outfits`, and the name of the stop in `work/LineMap.tsx`                 |
+| Hovered links repeat their last letter: Sourceeee           | `components/Actions.tsx`                                                  |
 
 The typefaces are open-licence (SIL OFL) lookalikes: Archivo Expanded, Zen Dots and Share Tech. Longer text uses plain Archivo.
+
+## The train
+
+It is the monorail from the game, redrawn by hand from the side: orange roof, white wall with two thin stripes and a wide one, octagonal windows, a slanted cab at both ends, rubber bellows between the cars, and skirts on orange struts that hang over the beam. None of the game's own files are used.
+
+- `features/work/shell` is the car itself. `coat.ts` has the white wall with a hole in it, and the liquid shows through the hole. That way the canvas needs no mask.
+- `assets/train` has the parts: doors, windows, hatch, grille, skirt. The livery is in `theme/train.ts` and is the same in every outfit, only the paint changes.
+- Sizes are in units, a thousandth of a car (`--unit` in `work.styles.ts`), so a car keeps its proportions at any width. Phones get a shorter and taller car without doors.
+- Cars with a short name have a grille and a hatch instead of doors, because the name takes their place. The cabs have no doors in the game either.
+
+## The slides
+
+The page goes slide by slide: one per section, and one per job. They are scroll-snap, so the browser does the scrolling, and links, keys, touch and trackpads need no script.
+
+- A slide is the `slide` style from `components/shared.styles.ts` plus a `data-slide` attribute.
+- Chrome takes one notch of a mouse wheel for a slip and snaps back, so `stage/slides.ts` turns the slide itself. `stage/wheel.ts` decides what counts as a turn, and keeps the momentum of a trackpad from skipping slides.
+- Every slide has to fit a window of 1366 by 650. `_short` is for low windows, and `slideTop` and `slideEnd` grow with the height. A slide that doesn't fit gets longer and scrolls inside.
+- Up to 1024 px wide the page scrolls freely and only snaps when it is close. With reduced motion it doesn't snap at all.
 
 ## Where the content comes from
 
@@ -28,20 +48,22 @@ Everything a visitor reads is in `src/content`.
 | Projects, years, stars (123 on 24 December 2026) | [github.com/dominnya](https://github.com/dominnya) |
 | Screenshots                                      | The live sites on 24 December 2026                 |
 
-`REP` in `profile.ts` is typed in by hand, so it needs an update now and then. A technology gets a dot in the circle once three or more repositories in `repositories.ts` use it.
+`REP` in `profile.ts` is typed in by hand, so it needs an update now and then. `DOTS` in `repositories.ts` is the list of technologies with a dot in the circle.
 
 ## Recipes
 
 - **Add an outfit**: add a block to `src/theme/outfits.ts` and a swatch to `Outfits.tsx`. Link to it with `?outfit=name`.
-- **Add a car**: add an entry to `src/content/cars.ts`, one to `repositories.ts`, and change the count in the lead of `Work.tsx`. `em` is the width of the lettering in ems, for the whole name and for its wider part.
-- **Tune the liquid**: `src/liquid/constants.ts` for speed, squeeze and melting. The feel of the pointer is in `shaders/flow.glsl` and `stepFlow`.
-- **Redraw a spray**: change `tools/sprays/styles.py`, then run it and `live.py`. They write the pictures and the outlines the live pieces need.
+- **Add a car**: add an entry to `src/content/cars.ts`, one to `repositories.ts`, draw its graffiti, and change the count in the lead of `Work.tsx`. `em` is the width of the lettering in ems, for the whole name and for its wider part.
+- **Repaint the train**: change `src/theme/train.ts`, and the same colours in `src/assets/train/*.svg`.
+- **Tune the liquid**: `src/liquid/constants.ts` for speed and squeeze. The feel of the pointer is in `shaders/flow.glsl` and `stepFlow`.
+- **Add or redraw the graffiti of a project**: everyone has two. Each starts from what the project is or what its name means (korob is a box, cvet is colour and flower), says it with flat shapes, and leaves faces, shine and details out. Most are one of a kind and drawn in `motifs.py`, the constructions for any word are in `abstract.py`. Colours, letters and who gets what are in `projects.py`. All of it is in `tools/sprays`. Run `python square.py name` there, and it writes the squares to `src/assets/pieces`.
+- **Redraw a company's spray**: change `tools/sprays/styles.py`, then run it and `live.py`. They write the pictures and the outlines the live pieces need.
 
 ## Rules that keep it fast
 
 - Never copy a WebGL canvas into another one every frame: in Firefox that goes through the CPU. The pool moves a few canvases between windows instead.
 - Compute smooth things on a coarse grid, and only the hard edges per pixel.
 - Stop drawing when nothing is on screen, and don't draw faster than the eye needs.
-- To animate the train's arrival, move the track, never the cars: scroll-snap follows a moving car and shakes the train.
+- To animate the train's arrival, move the whole train, never the cars: scroll-snap follows a moving car and shakes the train.
 - The page is painted before it hydrates (`src/client-setup.ts`), and its styles are inlined.
 - Test with graphics acceleration off (`chrome --disable-gpu`) and in Firefox.

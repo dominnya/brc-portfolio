@@ -37,6 +37,7 @@ export function positionAt(progress: number): Point {
   const reach = clamp(progress) * (ROUTE.length - 1);
   const leg = Math.min(ROUTE.length - 2, Math.floor(reach));
   const [from, to] = [ROUTE[leg]!, ROUTE[leg + 1]!];
+
   return [mix(from[0], to[0], reach - leg), mix(from[1], to[1], reach - leg)];
 }
 
@@ -44,6 +45,7 @@ export function positionAt(progress: number): Point {
 export function headingAt(progress: number): number {
   const start = Math.min(progress, 0.98);
   const [from, to] = [positionAt(start), positionAt(start + 0.02)];
+
   return (Math.atan2(to[0] - from[0], from[1] - to[1]) * 180) / Math.PI;
 }
 
@@ -57,6 +59,7 @@ const CAMERAS: Record<MapKind, (progress: number) => Camera> = {
   strip: progress => {
     const [top, end] = [ROUTE[0]![1], ROUTE.at(-1)![1]];
     const [, height] = MAP_SIZE.strip;
+
     return {
       zoom: (height - 110) / (end - top),
       centre: [positionAt(progress)[0], (top + end) / 2],
@@ -71,16 +74,20 @@ const move = (point: Point): string => `translate(${point.map(value => value.toF
 /** Draws the map for one moment of the flight. */
 export function flightView(kind: MapKind, progress: number): FlightView {
   const { zoom, centre, origin } = CAMERAS[kind](progress);
+
   const project = ([east, south]: Point): Point => [
     origin[0] + (east - centre[0]) * zoom,
     origin[1] + (south - centre[1]) * zoom,
   ];
+
   const line = (from: number, to: number): string => {
     const steps = Math.max(1, Math.ceil((to - from) * 40));
+
     return `M${range(steps + 1)
       .map(step => round(project(positionAt(mix(from, to, step / steps)))))
       .join('L')}`;
   };
+
   const corner = [origin[0] - centre[0] * zoom, origin[1] - centre[1] * zoom].map(value => value.toFixed(2)).join(' ');
   const [, height] = MAP_SIZE[kind];
 
@@ -92,6 +99,7 @@ export function flightView(kind: MapKind, progress: number): FlightView {
     flown: line(0, progress),
     airports: [0, 1].map(end => {
       const at = project(positionAt(end));
+
       return { at, place: move(at), passed: end <= progress + 0.01, named: at[1] > 14 && at[1] < height - 8 };
     }),
     plane: `${move(project(positionAt(progress)))} rotate(${headingAt(progress).toFixed(1)}) scale(${kind === 'strip' ? 0.85 : 1.05})`,

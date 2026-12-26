@@ -1,55 +1,59 @@
 import { createMemo, For } from 'solid-js';
 
+import { LiquidCanvas } from '~/components/LiquidCanvas';
+import { Dot } from '~/features/stack/Dot';
 import * as styles from '~/features/stack/ring.styles';
-import { RingWord } from '~/features/stack/RingWord';
+import { RingPiece } from '~/features/stack/RingPiece';
+import { shakeTowards } from '~/features/stack/shake';
 import { createStroke } from '~/features/stack/stroke';
-import { builtWith, TECHS } from '~/features/stack/techs';
+import { TECHS } from '~/features/stack/techs';
+import { Trail } from '~/features/stack/Trail';
 import { createRef } from '~/utils/dom';
-import { media } from '~/utils/media';
 
 import type { JSX } from '@solidjs/web';
+import type { Repository } from '~/content/repositories';
 import type { Picks } from '~/features/stack/picks';
+import type { Point } from '~/utils/math';
 
-/** The circle of technologies. Connect the dots, and the first match gets painted inside. */
-export function Ring(props: { readonly picks: Picks }): JSX.Element {
+interface RingProps {
+  readonly picks: Picks;
+  /** The project whose graffiti goes on the spot. */
+  readonly shown: Repository | undefined;
+}
+
+const MIDDLE: Point = [50, 50];
+
+const spotOf = (name: string): Point => TECHS.find(tech => tech.name === name)!.spot;
+
+/** The circle of technologies around an empty graffiti spot. Connect the dots, and the first match gets painted on it. */
+export function Ring(props: RingProps): JSX.Element {
   const [ring, setRing] = createRef();
-  const { picked, hits, toggle } = props.picks;
-  const { tip, start } = createStroke(ring, props.picks);
+  const { picked, isDead } = props.picks;
 
-  const line = createMemo(() => {
-    const spots = picked().map(name => TECHS.find(tech => tech.name === name)!.spot);
-    return [...spots, ...(spots.length && tip() ? [tip()!] : [])].map(spot => spot.join(',')).join(' ');
-  });
-  const word = createMemo(() => hits()[0]?.name ?? (picked().length ? 'Soon' : 'Pick'));
+  const toggle = (name: string): void => {
+    if (isDead(name)) return;
+
+    shakeTowards(ring(), spotOf(name));
+    props.picks.toggle(name);
+  };
+
+  const { tip, start } = createStroke(ring, { ...props.picks, toggle });
+
+  const points = createMemo<readonly Point[]>(() => [MIDDLE, ...picked().map(spotOf), ...(tip() ? [tip()!] : [])]);
   const isOn = (name: string): boolean => picked().includes(name);
-  const isDead = (name: string): boolean =>
-    !isOn(name) && picked().length > 0 && !builtWith([...picked(), name]).length;
 
   return (
     <div class={styles.ring} ref={setRing}>
-      <RingWord text={word()} />
-      <svg class={styles.lines} viewBox="0 0 100 100" aria-hidden="true">
-        <polyline class={styles.under} points={line()} />
-        <polyline class={styles.over} points={line()} />
-      </svg>
+      <div class={styles.spot}>
+        <div class={styles.paint}>
+          <LiquidCanvas empty zoom={0.8} seed={3.7} />
+        </div>
+        <RingPiece repository={props.shown} />
+      </div>
+      <Trail points={points()} onStart={start} />
       <div class={styles.dots} role="group" aria-label="Technologies">
         <For each={TECHS}>
-          {({ name, uses, spot, label }) => (
-            <button
-              class={styles.dot({ label })}
-              style={{ '--x': `${spot[0]}%`, '--y': `${spot[1]}%` }}
-              type="button"
-              aria-pressed={isOn(name) ? 'true' : 'false'}
-              data-dead={isDead(name)}
-              onPointerDown={event => start(event, name)}
-              onClick={event => (event.detail === 0 || media.small.matches) && toggle(name)}>
-              <i class={styles.knob} />
-              {name}
-              <small class={styles.uses} title={`${uses} projects`}>
-                {uses}
-              </small>
-            </button>
-          )}
+          {tech => <Dot tech={tech} on={isOn(tech.name)} dead={isDead(tech.name)} onStart={start} onToggle={toggle} />}
         </For>
       </div>
     </div>

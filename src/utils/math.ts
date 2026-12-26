@@ -7,9 +7,6 @@ export const mix = (from: number, to: number, share: number): number => from + (
 /** The share of a gap that closes in `seconds` when it shrinks at `speed`, whatever the frame rate. */
 export const approach = (speed: number, seconds: number): number => 1 - Math.exp(-seconds * speed);
 
-/** Eases in and out, with no jump in speed or acceleration at either end. */
-export const smootherstep = (value: number): number => value ** 3 * (value * (value * 6 - 15) + 10);
-
 /** The numbers from 0 up to `count`. */
 export const range = (count: number): readonly number[] => Array.from({ length: count }, (_, index) => index);
 

@@ -1,107 +1,171 @@
 import { css } from 'styled-system/css';
 
-import { lead } from '~/components/shared.styles';
+import { slide } from '~/components/shared.styles';
 
-export const work = css({
+/** The free space of the slide goes around the train. */
+export const work = css(slide, {
   '--side': 'max({spacing.gutter}, (100cqw - {sizes.wrap}) / 2)',
-  'paddingTop': '3xl',
+
+  'display': 'flex',
+  'flexDirection': 'column',
+  'justifyContent': 'space-between',
+
   'overflow': 'clip',
-  '&[data-phase=warming]': { _moving: { overflow: 'visible' } },
+
+  '&[data-phase=warming]': {
+    _moving: {
+      overflow: 'visible',
+    },
+  },
 });
 
+/** The title, and next to it how to get around. */
 export const head = css({
   display: 'flex',
-  flexDirection: { _small: 'column' },
+  flexDirection: {
+    _small: 'column',
+  },
   justifyContent: 'space-between',
-  alignItems: { base: 'flex-end', _small: 'flex-start' },
-  gap: { base: 'xl', _small: 'lg' },
+  alignItems: {
+    base: 'flex-end',
+    _small: 'stretch',
+  },
+  gap: {
+    base: '2xl',
+    _small: 'md',
+  },
+
   paddingInline: 'var(--side)',
 });
 
-export const intro = css(lead);
+export const guide = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flex: '1',
+  gap: '2xs',
 
-export const stops = css({
-  flex: 'none',
-  display: 'grid',
-  gridTemplateRows: 'repeat(var(--rows), auto)',
-  gridAutoFlow: 'column',
-  columnGap: { base: '2xl', _small: 'lg' },
-  paddingLeft: { _small: 'lg' },
-  paddingRight: { base: 'md', _small: '0' },
+  maxWidth: '820px',
 });
 
-/** The outfit menu's list. The stop you are at is hollow: it keeps the accent as its colour, only the fill is knocked out. */
-export const stop = css({
-  'position': 'relative',
-  'display': 'block',
-  'paddingBlock': '2xs',
-  'fontFamily': 'menu',
-  'fontSize': { base: 'menu', _small: '1rem' },
-  'lineHeight': '1.35',
-  'color': 'accent',
-  'textDecoration': 'none',
-  'whiteSpace': 'nowrap',
-  '_active': { color: 'ink' },
-  '_current': {
-    WebkitTextFillColor: '{colors.paper}',
-    WebkitTextStroke: '3px {colors.accent}',
-    paintOrder: 'stroke fill',
+export const intro = css({
+  display: {
+    _short: 'none',
   },
-  '_before': {
-    content: '""',
-    position: 'absolute',
-    top: 'calc(50% - 4px)',
-    right: 'calc(100% + 8px)',
-    width: '8px',
-    height: '8px',
-    border: '2px solid {colors.accent}',
-    borderRadius: '50%',
-    opacity: '0',
-  },
-  '&[aria-current]::before': { opacity: '1' },
-  // Hovered links stutter like in the game: Shakespeareeee. The extra letters take no space, so nothing around them moves.
-  '_after': {
-    content: 'attr(data-last) attr(data-last) attr(data-last) / ""',
-    display: 'none',
-    position: 'absolute',
-    pointerEvents: 'none',
-    animation: 'stutter 220ms step-end',
-  },
-  '&:focus-visible::after': { display: 'inline' },
-  '&:hover::after': { _canHover: { display: 'inline' } },
+
+  fontSize: 'lg',
+  lineHeight: '1.45',
 });
 
 /**
- * The train waits off screen and pulls in the first time you reach it. The whole track moves, not the cars: scroll-snap
+ * Everything on the rail is measured in units, a thousandth of a car, so a car keeps the proportions it has in the game.
+ * Only phones get a shorter and taller one. The beam stays where it is, and the train moves along it.
+ */
+export const track = css({
+  '--car': {
+    base: 'min(86cqw, max(940px, 84svh), max(540px, 127svh - 372px))',
+    _short: 'min(86cqw, max(480px, 127svh - 345px))',
+    _small: '80cqw',
+  },
+  '--unit': 'calc(var(--car) / 1000)',
+  '--roof': {
+    base: 'calc(46 * var(--unit))',
+    _small: '24px',
+  },
+  '--wall': {
+    base: 'calc(500 * var(--unit))',
+    _small: '430px',
+  },
+  '--livery': {
+    base: 'calc(150 * var(--unit))',
+    _small: '112px',
+  },
+  '--skirt': {
+    base: 'calc(120 * var(--unit))',
+    _small: '60px',
+  },
+  '--nose': 'calc(160 * var(--unit))',
+  '--gap': {
+    base: 'calc(72 * var(--unit))',
+    _small: '28px',
+  },
+
+  'position': 'relative',
+
+  'marginTop': {
+    base: 'xs',
+    _short: '0',
+    _small: 'lg',
+  },
+
+  '_before': {
+    content: '""',
+    position: 'absolute',
+    insetInline: '0',
+    top: 'calc({spacing.xs} + var(--roof) + var(--wall) + var(--skirt) * 0.3)',
+
+    height: 'calc(var(--skirt) * 0.7 + 12px)',
+
+    background: 'rule',
+
+    borderBlock: '4px solid {colors.ink}',
+  },
+});
+
+/**
+ * The train waits off screen and pulls in the first time you reach it. The whole train moves, not the cars: scroll-snap
  * chases a moving car and drags the train back and forth.
  */
 export const train = css({
+  'position': 'relative',
+
   'display': 'flex',
-  'gap': 'lg',
-  'marginTop': 'xl',
+  'gap': 'var(--gap)',
+
+  'overflowX': 'auto',
+
   'paddingTop': 'xs',
   'paddingInline': 'var(--side)',
-  'paddingBottom': '2xl',
-  'overflowX': 'auto',
+
   'scrollSnapType': 'x proximity',
   'scrollPaddingInline': 'var(--side)',
   'scrollbarWidth': 'none',
+
   'cursor': 'grab',
-  '_focusVisible': { outlineOffset: '-3px' },
+
+  '_focusVisible': {
+    outlineOffset: '-3px',
+  },
+
   '&[data-held]': {
-    'cursor': 'grabbing',
     'scrollSnapType': 'none',
     'scrollBehavior': 'auto',
-    '&, & *': { userSelect: 'none' },
+
+    'cursor': 'grabbing',
+
+    '&, & *': {
+      userSelect: 'none',
+    },
   },
+
   '_moving': {
-    '[data-phase=waiting] > &': { _js: { transform: 'translateX(100cqw)', willChange: 'transform' } },
-    '[data-phase=warming] > &': {
+    '[data-phase=waiting] &': {
+      _js: {
+        transform: 'translateX(100cqw)',
+        willChange: 'transform',
+      },
+    },
+
+    '[data-phase=warming] &': {
+      opacity: '0.01',
+
       transform: 'translateY(var(--up))',
       willChange: 'transform',
-      opacity: '0.01',
+
       pointerEvents: 'none',
     },
-    '[data-phase=arrived] > &': { animation: 'arrive 1500ms {easings.out} backwards' },
+
+    '[data-phase=arrived] &': {
+      animation: 'arrive 1500ms {easings.out} backwards',
+    },
   },
 });

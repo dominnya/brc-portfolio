@@ -3,6 +3,7 @@ import { For, Show } from 'solid-js';
 import { JOBS } from '~/content/jobs';
 import * as styles from '~/features/jobs/jobs.styles';
 import { createRail } from '~/features/jobs/rail';
+import * as rail from '~/features/jobs/rail.styles';
 import { Spray } from '~/features/jobs/sprays/Spray';
 
 import type { JSX } from '@solidjs/web';
@@ -31,15 +32,16 @@ const JobText = (props: { readonly job: Job }): JSX.Element => (
 /** A job: its piece, its text, and a stretch of rail. Every other stretch runs back to the left. */
 const JobEntry = (props: { readonly job: Job; readonly back: boolean }): JSX.Element => {
   const { ref, heat, spark } = createRail(() => props.back);
+
   return (
-    <li class={styles.job} ref={ref}>
+    <li class={styles.job} ref={ref} data-slide>
       <Spray name={props.job.spray} fromRight={props.back} />
       <JobText job={props.job} />
-      <div class={styles.rail} aria-hidden="true">
-        <i class={styles.heat} style={{ transform: heat() }} />
+      <div class={rail.rail} aria-hidden="true">
+        <i class={rail.heat} style={{ transform: heat() }} />
       </div>
-      <div class={styles.spark} style={{ transform: spark() }} aria-hidden="true">
-        <i class={styles.sparkCore} />
+      <div class={rail.spark} style={{ transform: spark() }} aria-hidden="true">
+        <i class={rail.sparkCore} />
       </div>
     </li>
   );

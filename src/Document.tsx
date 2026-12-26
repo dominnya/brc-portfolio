@@ -10,9 +10,13 @@ import type { JSX } from '@solidjs/web';
 /** Runs before the first paint: ?outfit=navi wins, then the last choice, then the default. */
 const DRESS = `(root => {
   root.classList.add('js');
+
   let saved;
+
   try { saved = localStorage.getItem('${OUTFIT_KEY}'); } catch {}
+
   const pick = new URLSearchParams(location.search).get('${OUTFIT_KEY}') || saved;
+
   if (${JSON.stringify(OUTFIT_NAMES)}.includes(pick)) root.dataset.theme = pick;
 })(document.documentElement)`;
 

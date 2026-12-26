@@ -15,14 +15,12 @@
  * Without WebGL2 nothing here runs and the CSS background of the window shows instead.
  */
 import { POOL_SIZE, SOFTWARE_LEVEL } from '~/liquid/constants';
-import { drawFrame } from '~/liquid/frame';
-import { NEW_GOVERNOR } from '~/liquid/governor';
 import { createObservers } from '~/liquid/observers';
-import { followPointer, RESTING_POINTER } from '~/liquid/pointer';
+import { followPointer } from '~/liquid/pointer';
 import { buildEngine, lend, refit, release, serve } from '~/liquid/pool';
 import { redraw } from '~/liquid/schedule';
-import { createView, morph, stamp } from '~/liquid/view';
-import { DEFAULT_OUTFIT } from '~/theme/outfits';
+import { createView, stamp } from '~/liquid/view';
+import { createWorld } from '~/liquid/world';
 import { debounce } from '~/utils/debounce';
 import { media } from '~/utils/media';
 import { patch } from '~/utils/patch';
@@ -45,30 +43,7 @@ export interface Liquid {
   /** Gives these windows their canvases before they come near, and lets them keep them until `settle`. */
   readonly prepare: (marks: readonly Mark[]) => Promise<void>;
   readonly settle: () => void;
-  readonly morph: (mark: Mark, turn: number, swap: () => void) => void;
 }
-
-const createWorld = (onHold: () => void): World => {
-  const world: World = {
-    tick: now => drawFrame(world, now),
-    onHold,
-    outfit: DEFAULT_OUTFIT,
-    software: false,
-    frozen: false,
-    views: [],
-    engines: [],
-    building: null,
-    pointer: RESTING_POINTER,
-    governor: NEW_GOVERNOR,
-    time: 20,
-    movedAt: -1e9,
-    touchedAt: 0,
-    drawnAt: 0,
-    frame: 0,
-    dirty: true,
-  };
-  return world;
-};
 
 /** Measures all lettering again. Before its font arrives it has the wrong shape. */
 async function remeasure(world: World): Promise<void> {
@@ -81,17 +56,25 @@ const refitAll = (world: World): void => world.views.filter(view => view.engine)
 
 /** Everything on the page that the liquid reacts to. */
 function listen(world: World, signal: AbortSignal): void {
-  const touch = (): void => void patch(world, { touchedAt: performance.now() });
-  const follow = (event: PointerEvent): void =>
-    void patch(world, { pointer: followPointer(world.pointer, event, performance.now()) });
+  const touch = (): void => {
+    patch(world, { touchedAt: performance.now() });
+  };
+
+  const follow = (event: PointerEvent): void => {
+    patch(world, { pointer: followPointer(world.pointer, event, performance.now()) });
+  };
+
   const passive = { passive: true, signal };
+
   addEventListener('pointermove', follow, passive);
   ['pointermove', 'scroll', 'keydown', 'touchstart'].forEach(type => addEventListener(type, touch, passive));
+
   addEventListener(
     'resize',
     debounce(() => refitAll(world), 150),
     { signal }
   );
+
   media.still.addEventListener('change', () => redraw(world), { signal });
 }
 
@@ -99,10 +82,13 @@ function listen(world: World, signal: AbortSignal): void {
 async function begin(world: World, signal: AbortSignal): Promise<Observers> {
   await painted();
   await buildEngine(world);
+
   if (world.software) patch(world, { governor: { ...world.governor, level: SOFTWARE_LEVEL } });
+
   listen(world, signal);
   void remeasure(world);
   document.documentElement.classList.add('has-liquid');
+
   return createObservers(world);
 }
 
@@ -110,6 +96,7 @@ async function begin(world: World, signal: AbortSignal): Promise<Observers> {
 function open(world: World, observers: Observers, view: View): () => void {
   patch(world, { views: [...world.views, view] });
   observers.watch(view);
+
   return () => {
     observers.unwatch(view);
     release(view);
@@ -120,19 +107,16 @@ function open(world: World, observers: Observers, view: View): () => void {
 /** Lends a window its canvas, building engines until there is one or the pool is full. */
 async function hold(world: World, view: View, tries = POOL_SIZE): Promise<void> {
   if (view.engine || !tries) return;
+
   lend(world, view);
   await world.building;
   await hold(world, view, tries - 1);
 }
 
 /** What the page can change while the liquid runs. */
-const controls = (
-  world: World,
-  viewOf: (mark: Mark) => View | undefined
-): Omit<Liquid, 'start' | 'add' | 'prepare'> => ({
+const controls = (world: World): Omit<Liquid, 'start' | 'add' | 'prepare'> => ({
   wear: outfit => {
     patch(world, { outfit });
-    world.views.forEach(view => patch(view, { paints: null }));
     redraw(world);
   },
   freeze: on => {
@@ -145,10 +129,6 @@ const controls = (
     world.views.filter(view => !view.near).forEach(release);
     serve(world);
   },
-  morph: (mark, turn, swap) => {
-    const view = viewOf(mark);
-    return view ? morph(world, view, turn, swap) : swap();
-  },
 });
 
 /** The liquid. Nothing in it touches the page before `start`. */
@@ -159,11 +139,14 @@ export function createLiquid(onHold: () => void): Liquid {
 
   const start = (outfit: OutfitName): (() => void) => {
     const stop = new AbortController();
+
     patch(world, { outfit });
+
     begin(world, stop.signal).then(resolve, (error: Error) => {
       console.warn('Liquid is off:', error.message);
       resolve(null);
     });
+
     return () => {
       stop.abort();
       cancelAnimationFrame(world.frame);
@@ -174,19 +157,24 @@ export function createLiquid(onHold: () => void): Liquid {
   const add = (mark: Mark, options: ViewOptions): (() => void) => {
     const opened = started.then(observers => {
       if (!observers || !mark.isConnected) return undefined;
+
       const view = createView(mark, options);
+
       return view.still ? stamp(world, view) : open(world, observers, view);
     });
+
     return () => void opened.then(close => close?.());
   };
 
   const prepare = async (marks: readonly Mark[]): Promise<void> => {
     if (!(await started)) return;
+
     await painted(); // whatever is on screen goes first
+
     await marks
       .flatMap(mark => viewOf(mark) ?? [])
       .reduce((queue, view) => queue.then(() => hold(world, patch(view, { held: true }))), Promise.resolve());
   };
 
-  return { start, add, prepare, ...controls(world, viewOf) };
+  return { start, add, prepare, ...controls(world) };
 }

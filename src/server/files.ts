@@ -23,12 +23,14 @@ async function loadFile(root: string, file: string): Promise<SiteFile> {
   const source = Bun.file(`${root}/${file}`);
   const bytes = await source.bytes();
   const path = toPath(file);
+
   const compressed = TEXT.test(source.type)
     ? [
         { encoding: 'br', bytes: new Uint8Array(brotliCompressSync(bytes)) } as const,
         { encoding: 'gzip', bytes: new Uint8Array(gzipSync(bytes)) } as const,
       ]
     : [];
+
   return {
     path,
     headers: {
@@ -46,5 +48,6 @@ async function loadFile(root: string, file: string): Promise<SiteFile> {
 export async function loadSite(root: string): Promise<ReadonlyMap<string, SiteFile>> {
   const names = await Array.fromAsync(new Bun.Glob('**/*').scan({ cwd: root }));
   const files = await Promise.all(names.map(name => loadFile(root, name)));
+
   return new Map(files.map(file => [file.path, file]));
 }

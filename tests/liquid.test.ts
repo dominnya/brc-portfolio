@@ -41,6 +41,7 @@ describe('pointer', () => {
   test('trails behind while it moves', () => {
     const near = followPointer(RESTING_POINTER, event, 0);
     const moved = movePointer(followPointer(near, { ...event, clientX: 200 } as PointerEvent, 16), 0.016);
+
     expect(moved.at[0]).toBeGreaterThan(100);
     expect(moved.at[0]).toBeLessThan(200);
     expect(moved.speed[0]).toBeGreaterThan(0);
@@ -50,10 +51,14 @@ describe('pointer', () => {
 test('the distance field is the exact distance to the nearest opaque pixel', () => {
   const [width, height] = [9, 7];
   const pixels = new Uint8ClampedArray(width * height * 4);
+
   pixels.set([255], (3 * width + 4) * 4 + 3);
+
   const field = distanceField(pixels, width, height, 1);
+
   range(width * height).forEach(cell => {
     const expected = Math.hypot((cell % width) - 4, Math.floor(cell / width) - 3);
+
     expect(field[cell]).toBeCloseTo(expected, 5);
   });
 });

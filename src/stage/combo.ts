@@ -18,9 +18,14 @@ export interface ComboState {
 
 export function createCombo(): ComboState {
   const [combo, setCombo] = createSignal<Combo>({ name: '', count: 0, live: false });
+
   return {
     combo,
-    trick: name => void setCombo(last => ({ name, count: last.live ? last.count + 1 : 1, live: true })),
-    dropCombo: () => void setCombo(last => ({ ...last, live: false })),
+    trick: name => {
+      setCombo(({ live, count }) => ({ name, count: live ? count + 1 : 1, live: true }));
+    },
+    dropCombo: () => {
+      setCombo(last => ({ ...last, live: false }));
+    },
   };
 }

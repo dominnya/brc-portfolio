@@ -22,21 +22,29 @@ export function followScroll(watch: (element: Element) => () => number, rate: nu
     const stop = new AbortController();
     const measure = watch(element);
     const motion = { at: 0, goal: 0, moving: false };
+
     const travel = (): void => {
       const rest = motion.goal - motion.at;
       const next = media.still.matches || Math.abs(rest) < CLOSE ? motion.goal : motion.at + rest * rate;
+
       patch(motion, { at: next, moving: next !== motion.goal && !stop.signal.aborted });
       setAt(next);
+
       if (motion.moving) requestAnimationFrame(travel);
     };
+
     const retarget = (): void => {
       patch(motion, { goal: measure() });
+
       if (motion.moving) return;
+
       patch(motion, { moving: true });
       requestAnimationFrame(travel);
     };
+
     ['scroll', 'resize'].forEach(type => addEventListener(type, retarget, { passive: true, signal: stop.signal }));
     retarget();
+
     return () => stop.abort();
   });
 

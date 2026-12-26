@@ -22,21 +22,26 @@ export function createObservers(world: World): Observers {
     entries => {
       viewsOf(entries.filter(entry => !entry.isIntersecting)).forEach(view => {
         patch(view, { near: false });
+
         if (!view.held) release(view);
       });
+
       viewsOf(entries.filter(entry => entry.isIntersecting)).forEach(view => patch(view, { near: true }));
       serve(world);
       wake(world);
     },
     { rootMargin: MARGIN, scrollMargin: MARGIN }
   );
+
   const seen = new IntersectionObserver(entries => {
     entries.forEach(entry => viewsOf([entry]).forEach(view => patch(view, { seen: entry.isIntersecting })));
     redraw(world);
   });
+
   const sized = new ResizeObserver(entries => viewsOf(entries).forEach(view => refit(world, view)));
 
   const all = [near, seen, sized];
+
   return {
     watch: ({ mark }) => all.forEach(observer => observer.observe(mark)),
     unwatch: ({ mark }) => all.forEach(observer => observer.unobserve(mark)),

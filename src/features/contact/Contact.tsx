@@ -8,8 +8,9 @@ import type { JSX } from '@solidjs/web';
 
 export function Contact(): JSX.Element {
   const time = createClock();
+
   return (
-    <section class={styles.contact} id="contact" aria-labelledby="contact-title">
+    <section class={styles.contact} id="contact" aria-labelledby="contact-title" data-slide>
       <div class={styles.tab}>
         <svg viewBox="0 0 640 96" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 96V0H380C480 0 470 75.5 570 75.5H640V96Z" />

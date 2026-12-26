@@ -37,40 +37,64 @@ const swallowClick = (): void =>
     { capture: true, once: true }
   );
 
+/** The speed of a pull that has just moved the train on by so much. Evened out, because mouse events come in bursts. */
+const speedOf = (pull: Pull, travelled: number, at: number): number =>
+  mix(pull.speed, travelled / Math.max(1, at - pull.at), 0.3);
+
+/** Lets the train coast to whichever car the pull was heading for. It snaps again once it is there. */
+function letGo(track: HTMLElement, pull: Pull, { hold, coast }: DragOptions, at: number): void {
+  const rollsOn = at - pull.at < 80;
+
+  setTimeout(() => {
+    coast(track.scrollLeft + (rollsOn ? pull.speed * 320 : 0));
+    setTimeout(() => hold(false), SETTLE);
+  });
+}
+
 /** Lets the mouse pull the train by hand. Touch and trackpads already scroll it natively. */
-export function dragTrain(track: HTMLElement, { hold, coast, signal }: DragOptions): void {
+export function dragTrain(track: HTMLElement, options: DragOptions): void {
+  const { hold, signal } = options;
   const hand: { readonly pull: Pull | null } = { pull: null };
 
   const grab = (event: PointerEvent): void => {
     if (event.pointerType !== 'mouse' || event.button) return;
+
     patch(hand, { pull: { from: event.clientX, left: track.scrollLeft, moved: 0, speed: 0, at: event.timeStamp } });
   };
 
   const drag = (event: PointerEvent): void => {
     const { pull } = hand;
+
     if (!pull) return;
+
     const distance = event.clientX - pull.from;
     const moved = Math.max(pull.moved, Math.abs(distance));
+
     patch(hand, { pull: { ...pull, moved } });
+
     if (moved < CLICK) return;
+
     hold(true);
     flush();
+
     const before = track.scrollLeft;
+
     patch(track, { scrollLeft: pull.left - distance });
-    const speed = mix(pull.speed, (track.scrollLeft - before) / Math.max(1, event.timeStamp - pull.at), 0.3);
+
+    const speed = speedOf(pull, track.scrollLeft - before, event.timeStamp);
+
     patch(hand, { pull: { ...pull, moved, speed, at: event.timeStamp } });
   };
 
   const drop = (event: PointerEvent): void => {
     const { pull } = hand;
+
     patch(hand, { pull: null });
+
     if (!pull || pull.moved < CLICK) return;
+
     swallowClick();
-    setTimeout(() => {
-      // Coast to whichever car the pull was heading for.
-      coast(track.scrollLeft + (event.timeStamp - pull.at < 80 ? pull.speed * 320 : 0));
-      setTimeout(() => hold(false), SETTLE);
-    });
+    letGo(track, pull, options, event.timeStamp);
   };
 
   track.addEventListener('pointerdown', grab, { signal });

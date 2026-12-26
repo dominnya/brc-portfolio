@@ -44,3 +44,6 @@ export const REPOSITORIES: readonly Repository[] = [
     stack: ['TypeScript', 'Svelte', 'Sass', 'Vite', 'Biome', 'Turborepo', 'tsup', 'Vitest'],
   },
 ];
+
+/** The technologies that get a dot in the circle, clockwise from the top. Between them they lead to very different projects. */
+export const DOTS = ['TypeScript', 'React', 'PostgreSQL', 'discord.js', 'Vue', 'Three.js', 'Go', 'Rust', 'C'];

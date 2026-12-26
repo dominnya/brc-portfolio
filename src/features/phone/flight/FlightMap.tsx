@@ -9,6 +9,7 @@ import type { MapKind } from '~/features/phone/flight/flight-view';
 
 const PLANE =
   'M0-11C1.3-11 1.9-9 1.9-7V-3L11 3.4V5.6L1.9 3V7.6L4.6 9.6V11L0 9.9L-4.6 11V9.6L-1.9 7.6V3L-11 5.6V3.4L-1.9-3V-7C-1.9-9-1.3-11 0-11Z';
+
 const CITIES = ['Kazan', 'Tbilisi'];
 
 interface FlightMapProps {

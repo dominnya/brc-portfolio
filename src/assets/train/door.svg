@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 334">
+  <defs>
+    <path id="seams" fill="none" d="M4 334V4h312v330M4 26h312M30 334V26M290 334V26M160 26v308"/>
+    <g id="pane">
+      <path fill="#f4f8f9" d="M54 42h80l16 16v106l-16 16H54l-16-16V58z"/>
+      <g stroke="#1b3236" stroke-width="2" stroke-linejoin="round">
+        <path fill="#9db2b7" d="M55 45h78l14 14v104l-14 14H55l-14-14V59z"/>
+        <path fill="#2c474b" d="M55 45h78l14 14-10 7-9-9H60l-9 9-10-7z"/>
+        <path fill="#0e4a52" d="M60 57h68l9 9v91l-9 9H60l-9-9V66z"/>
+      </g>
+      <path fill="#176870" d="M62 78h22l-14 76h-8zM98 78h10l-14 76H84z"/>
+      <path fill="none" stroke="#3a8f84" stroke-width="4" d="M62 60h64l8 8v87l-8 8H62l-8-8V68z"/>
+    </g>
+  </defs>
+  <use xlink:href="#seams" stroke="#f4f8f9" stroke-width="8"/>
+  <use xlink:href="#seams" stroke="#2b4247" stroke-width="3"/>
+  <path fill="#2b4247" d="M4 172h26v162H4zM290 172h26v162h-26z"/>
+  <path stroke="#7d959b" stroke-width="18" stroke-dasharray="4 7" d="M17 178v156M303 178v156"/>
+  <use xlink:href="#pane"/>
+  <use xlink:href="#pane" x="132"/>
+</svg>

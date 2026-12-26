@@ -28,6 +28,7 @@ const PULL_IN = 1600;
 async function load(track: HTMLElement, liquid: Liquid): Promise<void> {
   const first = carsOf(track).filter(car => car.offsetLeft < innerWidth);
   const images = first.flatMap(car => [...car.querySelectorAll('img')]);
+
   await Promise.all([
     liquid.prepare(first.flatMap(car => car.querySelector('canvas') ?? [])),
     ...images.map(image =>
@@ -50,8 +51,11 @@ export function createArrival(liquid: Liquid): Arrival {
   // on screen, lifted there if need be, but see-through.
   const warmUp = async (track: HTMLElement): Promise<void> => {
     await load(track, liquid);
+
     if (media.still.matches || phase() === 'arrived') return;
+
     const { top, height } = track.getBoundingClientRect();
+
     setLift(Math.min(0, innerHeight - height - top));
     setPhase('warming');
     await pause(GLIMPSE);
@@ -60,12 +64,15 @@ export function createArrival(liquid: Liquid): Arrival {
 
   const ref = whenMounted<HTMLElement>(section => {
     const ready = warmUp(section.querySelector('ul')!);
+
     const pullIn = async ({ isIntersecting }: IntersectionObserverEntry): Promise<void> => {
       if (!isIntersecting || phase() === 'arrived') return;
+
       await Promise.race([ready, pause(PATIENCE)]);
       setPhase('arrived');
       setTimeout(liquid.settle, PULL_IN);
     };
+
     return watchCrossing(section, pullIn, { rootMargin: '0px 0px -45%' });
   });
 

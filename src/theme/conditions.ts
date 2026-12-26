@@ -13,6 +13,8 @@ export const conditions = {
   ...outfits,
   medium: '@media (max-width: 64rem)',
   small: '@media (max-width: 48rem)',
+  /** Low laptop windows, where slides leave out what they can. */
+  short: '@media (max-height: 48rem) and (min-width: 48.01rem)',
   still: '@media (prefers-reduced-motion: reduce)',
   moving: '@media (prefers-reduced-motion: no-preference)',
   canHover: '@media (hover: hover)',

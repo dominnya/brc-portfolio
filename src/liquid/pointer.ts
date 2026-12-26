@@ -40,10 +40,12 @@ export function movePointer(pointer: Pointer, seconds: number): Pointer {
   const pull = approach(16, seconds);
   const settle = approach(14, seconds);
   const at: Point = [mix(before[0], goal[0], pull), mix(before[1], goal[1], pull)];
+
   const speed: Point = [
     mix(pointer.speed[0], (at[0] - before[0]) / seconds, settle),
     mix(pointer.speed[1], (at[1] - before[1]) / seconds, settle),
   ];
+
   return { ...pointer, at, before, speed };
 }
 
@@ -55,5 +57,6 @@ export function followPointer(pointer: Pointer, event: PointerEvent, now: number
     seenAt: now,
     busy: event.pointerType === 'mouse' && event.buttons > 0,
   };
+
   return now - pointer.seenAt > BREAK ? restPointer(next) : next;
 }

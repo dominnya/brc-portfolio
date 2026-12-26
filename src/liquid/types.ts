@@ -35,6 +35,8 @@ export interface ViewOptions {
   readonly turn?: number;
   /** Paint of its own, if not the current outfit's. */
   readonly marble?: MarbleName;
+  /** An empty graffiti spot: orange, with the colour of the page in between. */
+  readonly empty?: boolean;
   /** With a dance floor. */
   readonly floor?: boolean;
   /** Drawn once and never again. */
@@ -59,10 +61,6 @@ export interface View extends Required<Omit<ViewOptions, 'marble'>> {
   /** The lettering has to be measured again. */
   readonly stale: boolean;
   readonly field: DistanceField | null;
-  /** The word it is melting from, how far along it is, and the paints on their way to the new ones. */
-  readonly previous: Float32Array | null;
-  readonly mix: number;
-  readonly paints: Float32Array | null;
 }
 
 /** One WebGL canvas of the pool. */

@@ -29,11 +29,13 @@ function splash(swatch: Element, change: () => void): void {
   const { left, top, width, height } = swatch.getBoundingClientRect();
   const [originX, originY] = [left + width / 2, top + height / 2];
   const reach = Math.hypot(Math.max(originX, innerWidth - originX), Math.max(originY, innerHeight - originY)) * 1.3;
+
   const options = {
     duration: 800,
     easing: 'cubic-bezier(0.5, 0, 0.2, 1)',
     pseudoElement: '::view-transition-new(root)',
   };
+
   document
     .startViewTransition(change)
     .ready.then(() => growSplat(document.documentElement, [originX, originY], reach, options))
@@ -44,7 +46,10 @@ export function createWardrobe(liquid: Liquid): Wardrobe {
   const [outfit, setOutfit] = createSignal<OutfitName>(DEFAULT_OUTFIT);
 
   // The script in the <head> has already dressed the page.
-  onSettled(() => void setOutfit(document.documentElement.dataset.theme as OutfitName));
+  onSettled(() => {
+    setOutfit(document.documentElement.dataset.theme as OutfitName);
+  });
+
   createEffect(
     outfit,
     name => {
@@ -59,13 +64,22 @@ export function createWardrobe(liquid: Liquid): Wardrobe {
     outfit,
     wear: (name, swatch) => {
       remember(name);
+
       const change = (): void => {
         setOutfit(name);
         flush();
       };
+
       // Without a GPU, animating a picture of the whole page is too slow to be worth it.
       const plain = !('startViewTransition' in document) || media.still.matches || liquid.isSoftware();
-      return plain ? change() : splash(swatch, change);
+
+      if (plain) {
+        change();
+
+        return;
+      }
+
+      splash(swatch, change);
     },
   };
 }

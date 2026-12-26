@@ -2,7 +2,8 @@ import { For, Show } from 'solid-js';
 
 import { NAVIGATION } from '~/content/navigation';
 import { FlightMap } from '~/features/phone/flight/FlightMap';
-import * as styles from '~/features/phone/phone.styles';
+import * as menu from '~/features/phone/menu.styles';
+import * as styles from '~/features/phone/screen.styles';
 import { createClock } from '~/utils/clock';
 
 import type { JSX } from '@solidjs/web';
@@ -17,6 +18,7 @@ interface PhoneScreenProps {
 
 const StatusBar = (): JSX.Element => {
   const time = createClock();
+
   return (
     <div class={styles.status}>
       <svg viewBox="0 0 40 20" aria-hidden="true">
@@ -32,13 +34,13 @@ const StatusBar = (): JSX.Element => {
 };
 
 const MenuTab = (): JSX.Element => (
-  <div class={styles.tab} data-lettering>
+  <div class={menu.tab} data-lettering>
     <svg viewBox="0 0 219 36" preserveAspectRatio="none" aria-hidden="true">
-      <path class={styles.tabFill} d="M0 0H219V36H0Z" />
-      <path class={styles.barFill} d="M0 36V24H30C56 24 54 4 78 4H219V36Z" />
-      <path class={styles.markFill} d="M18 12L28 5V19Z" />
+      <path class={menu.tabFill} d="M0 0H219V36H0Z" />
+      <path class={menu.barFill} d="M0 36V24H30C56 24 54 4 78 4H219V36Z" />
+      <path class={menu.markFill} d="M18 12L28 5V19Z" />
     </svg>
-    <span class={styles.tabLabel}>navi-menu</span>
+    <span class={menu.tabLabel}>navi-menu</span>
   </div>
 );
 
@@ -51,12 +53,12 @@ export function PhoneScreen(props: PhoneScreenProps): JSX.Element {
         <FlightMap kind="window" progress={props.progress} />
       </div>
       <MenuTab />
-      <ul class={styles.list}>
+      <ul class={menu.list}>
         <For each={NAVIGATION}>
           {({ id, icon, badge }) => (
             <li>
               <a
-                class={styles.row}
+                class={menu.row}
                 href={`#${id}`}
                 aria-current={props.current === id ? 'true' : undefined}
                 onClick={() => props.onPick()}>
@@ -66,7 +68,7 @@ export function PhoneScreen(props: PhoneScreenProps): JSX.Element {
                 {id}
                 <Show when={badge}>
                   {count => (
-                    <span class={styles.badge} aria-label={count().label}>
+                    <span class={menu.badge} aria-label={count().label}>
                       {count().count}
                     </span>
                   )}

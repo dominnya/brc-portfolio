@@ -1,7 +1,8 @@
-import { MARBLES } from '~/theme/outfits';
+import { MARBLES, OUTFITS } from '~/theme/outfits';
+import { SPOT } from '~/theme/spot';
 
 import type { View, World } from '~/liquid/types';
-import type { Marble, MarbleName, Temper } from '~/theme/outfits';
+import type { Marble, MarbleName, OutfitName, Temper } from '~/theme/outfits';
 
 export interface Palette extends Temper {
   /** The same paints in three orders, as RGB. A window's `turn` picks one. */
@@ -26,9 +27,17 @@ export const PALETTES = Object.fromEntries(
   Object.entries(MARBLES).map(([name, marble]) => [name, toPalette(marble)])
 ) as Readonly<Record<MarbleName, Palette>>;
 
+/** Painting the gaps in the colour of the page looks the same as see-through canvases, and those cost more to put together. */
+const SPOTS = Object.fromEntries(
+  Object.entries(OUTFITS).map(([name, { page, temper }]) => [
+    name,
+    toPalette({ paints: [page.paper, SPOT.orange, page.paper, SPOT.orange, SPOT.amber], temper }),
+  ])
+) as Readonly<Record<OutfitName, Palette>>;
+
 /** The palette a window is painted with right now. */
 export function paletteOf(world: World, view: View): Palette {
-  return PALETTES[view.marble ?? world.outfit];
+  return view.empty ? SPOTS[world.outfit] : PALETTES[view.marble ?? world.outfit];
 }
 
 /** The five paints of a window, in its own order. */

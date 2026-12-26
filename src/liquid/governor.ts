@@ -39,19 +39,28 @@ const isQuick = (governor: Governor, pace: number, busy: boolean): boolean =>
 /** Decides what a full window of samples means. */
 function rule(governor: Governor, pace: number, software: boolean): Governor {
   if (pace < (software ? 40 : 22)) return { ...governor, before: 0 };
+
   // Fewer pixels changed nothing and the pace is steady: the browser itself is capped, not us.
   const capped = governor.before > 0 && pace > governor.before * 0.92 && pace < 36 && !software;
+
   if (capped) return { ...governor, off: true, level: 0 };
+
   if (governor.level < LEVELS.length - 1) return { ...governor, before: pace, level: governor.level + 1, skip: 8 };
+
   return pace > 42 ? { ...governor, gaveUp: true } : governor;
 }
 
 /** Takes in one frame and answers with the governor for the next. */
 export function govern(governor: Governor, { gap, busy, software }: Sample): Governor {
   if (governor.off || gap > 400) return governor;
+
   if (governor.skip > 0) return { ...governor, skip: governor.skip - 1 };
+
   const gaps = [...governor.gaps, gap];
+
   if (gaps.length < WINDOW) return { ...governor, gaps };
+
   const pace = gaps.toSorted((first, second) => first - second)[WINDOW / 2]!;
+
   return rule({ ...governor, gaps: [], quick: isQuick(governor, pace, busy) }, pace, software);
 }

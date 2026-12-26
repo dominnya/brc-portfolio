@@ -1,5 +1,4 @@
-import { css } from 'styled-system/css';
-
+import { skip } from '~/app.styles';
 import { About } from '~/features/about/About';
 import { ComboMeter } from '~/features/combo/ComboMeter';
 import { Contact, Footer } from '~/features/contact/Contact';
@@ -10,22 +9,10 @@ import { Outfits } from '~/features/outfits/Outfits';
 import { Phone } from '~/features/phone/Phone';
 import { Stack } from '~/features/stack/Stack';
 import { Work } from '~/features/work/Work';
+import { createSlides } from '~/stage/slides';
 import { createStage, StageContext } from '~/stage/stage';
 
 import type { JSX } from '@solidjs/web';
-
-const skip = css({
-  position: 'fixed',
-  zIndex: '60',
-  top: 'sm',
-  left: 'sm',
-  paddingBlock: 'sm',
-  paddingInline: 'md',
-  background: 'accent',
-  color: 'accentInk',
-  transform: 'translateY(-200%)',
-  _focus: { transform: 'none' },
-});
 
 /** Each part of the portfolio is a different screen of the game. */
 export default function App(): JSX.Element {
@@ -37,7 +24,7 @@ export default function App(): JSX.Element {
       <Outfits />
       <ComboMeter />
       <Phone />
-      <main>
+      <main ref={createSlides()}>
         <Hero />
         <Work />
         <Stack />

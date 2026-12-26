@@ -37,6 +37,7 @@ export function Spray(props: SprayProps): JSX.Element {
   const still = createStill();
   const [seen, setSeen] = createSignal(false);
   const { ref, phase, old } = createEntrance(() => props.fromRight);
+
   const watch = whenMounted(wall =>
     watchCrossing(wall, entry => setSeen(entry.isIntersecting), { rootMargin: '80px' })
   );
@@ -46,7 +47,7 @@ export function Spray(props: SprayProps): JSX.Element {
   const running = (): boolean => seen() && phase() !== 'blank' && !frozen() && !still();
 
   return (
-    <div class={styles.spray} style={{ 'aspect-ratio': size().join(' / ') }} ref={[ref, watch]}>
+    <div class={styles.spray} style={{ '--ratio': size()[0] / size()[1] }} ref={[ref, watch]}>
       <Show when={phase() === 'arriving'}>
         <img class={styles.coat} src={PICTURES[props.name]} alt="" />
       </Show>

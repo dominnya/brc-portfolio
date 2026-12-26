@@ -33,8 +33,11 @@ export function Outfits(): JSX.Element {
 
   onWindow('keydown', event => {
     const name = OUTFIT_NAMES[Number(event.key) - 1];
+
     if (!name || isTyping(event)) return;
+
     const radio = document.querySelector(`input[name="outfit"][value="${name}"]`)!;
+
     wear(name, patch(radio as HTMLInputElement, { checked: true }));
   });
 

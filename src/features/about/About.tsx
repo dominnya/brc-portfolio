@@ -9,7 +9,7 @@ import type { JSX } from '@solidjs/web';
 
 export function About(): JSX.Element {
   return (
-    <section class={styles.about} id="about" aria-labelledby="about-title">
+    <section class={styles.about} id="about" aria-labelledby="about-title" data-slide>
       <figure class={styles.scene}>
         <div class={styles.sky}>
           <LiquidCanvas floor zoom={1.3} seed={3.3} turn={2} />

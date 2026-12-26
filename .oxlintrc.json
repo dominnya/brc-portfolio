@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
-  "jsPlugins": ["./lint/constitution.js"],
+  "jsPlugins": ["./lint/constitution.js", "./lint/spacing.js"],
   "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
   "env": { "browser": true, "es2024": true },
   "ignorePatterns": ["node_modules", "dist", "styled-system", "tools"],
@@ -13,6 +13,8 @@
     "max-params": ["error", { "max": 4 }],
     "id-length": ["error", { "min": 2, "properties": "never", "exceptions": ["_"] }],
     "func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "curly": ["error", "multi-line"],
+    "no-nested-ternary": "error",
     "no-param-reassign": "error",
     "sort-imports": ["error", { "ignoreCase": true, "ignoreDeclarationSort": true }],
     "no-console": ["error", { "allow": ["info", "warn"] }],
@@ -28,9 +30,14 @@
     "constitution/no-push": "error",
     "constitution/no-member-assignment": "error",
     "constitution/no-export-lists": "error",
-    "constitution/no-em-dash": "error"
+    "constitution/no-em-dash": "error",
+    "spacing/statements": "error"
   },
   "overrides": [
+    {
+      "files": ["**/*.styles.ts", "src/theme/global.ts"],
+      "rules": { "spacing/styles": "error" }
+    },
     {
       "files": ["src/liquid/distance-field.ts"],
       "rules": {

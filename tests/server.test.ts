@@ -12,12 +12,15 @@ const page: SiteFile = {
     { encoding: 'identity', bytes: new Uint8Array([1, 2, 3]) },
   ],
 };
+
 const site = new Map([[page.path, page]]);
+
 const get = (path: string, headers: Record<string, string> = {}): Response =>
   respond(site, new Request(`http://localhost${path}`, { headers }));
 
 test('sends the smallest version the browser takes', async () => {
   const small = get('/', { 'accept-encoding': 'gzip, br' });
+
   expect(small.headers.get('content-encoding')).toBe('br');
   expect(await get('/').bytes()).toHaveLength(3);
 });

@@ -1,4 +1,6 @@
 import { DEFAULT_OUTFIT, OUTFIT_NAMES, OUTFITS } from '~/theme/outfits';
+import { SPOT } from '~/theme/spot';
+import { TRAIN } from '~/theme/train';
 
 import type { Outfit } from '~/theme/outfits';
 
@@ -25,6 +27,7 @@ const themed = (pick: (outfit: Outfit) => Values): Record<string, { value: Value
   );
 
 export const staticTokens = {
+  colors: { train: tokens(TRAIN), spot: tokens(SPOT) },
   fonts: tokens({
     display: '"Archivo Expanded", "Arial Black", sans-serif',
     body: '"Share Tech", "DIN Alternate", sans-serif',
@@ -39,7 +42,7 @@ export const staticTokens = {
     menu: 'clamp(1.125rem, 0.9vw + 0.6rem, 1.5rem)',
     line: 'clamp(1.375rem, 1.3vw + 0.85rem, 2rem)',
     title: 'clamp(1.5rem, 1.6vw + 0.75rem, 2.25rem)',
-    section: 'clamp(3rem, 6vw + 0.5rem, 6.5rem)',
+    section: 'min(clamp(3rem, 6vw + 0.5rem, 6.5rem), 12svh)',
   }),
   spacing: tokens({
     '2xs': '4px',
@@ -52,6 +55,9 @@ export const staticTokens = {
     '3xl': '96px',
     '4xl': '144px',
     'gutter': 'clamp(16px, 4vw, 56px)',
+    // The space above and below a slide grows with the screen. The top always clears the outfit bar.
+    'slideTop': 'clamp(64px, 9svh, 128px)',
+    'slideEnd': 'clamp(24px, 6svh, 96px)',
   }),
   sizes: tokens({ wrap: '1360px', phone: '248px' }),
   radii: tokens({ corner: '26px', tab: '18px' }),

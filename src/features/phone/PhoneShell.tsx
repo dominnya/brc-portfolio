@@ -1,4 +1,4 @@
-import * as styles from '~/features/phone/phone.styles';
+import * as styles from '~/features/phone/shell.styles';
 
 import type { JSX } from '@solidjs/web';
 
