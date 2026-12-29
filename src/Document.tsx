@@ -1,6 +1,9 @@
 import { HydrationScript } from '@solidjs/web';
 
 import { META } from '~/content/profile';
+import { RECALL } from '~/features/splash/showing';
+import { Splash } from '~/features/splash/Splash';
+import splashStyles from '~/features/splash/splash.css?inline';
 import '~/theme/layers.css';
 import { OUTFIT_KEY } from '~/stage/wardrobe';
 import { DEFAULT_OUTFIT, OUTFIT_NAMES, OUTFITS } from '~/theme/outfits';
@@ -37,9 +40,14 @@ export default function Document(props: { readonly children: JSX.Element }): JSX
         <meta name="apple-mobile-web-app-title" content="dominnya" />
         <link rel="manifest" href="/site.webmanifest" />
         <script innerHTML={DRESS} />
+        <script innerHTML={RECALL} />
+        <style innerHTML={splashStyles} />
         <HydrationScript />
       </head>
-      <body>{props.children}</body>
+      <body>
+        <Splash />
+        {props.children}
+      </body>
     </html>
   );
 }

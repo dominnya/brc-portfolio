@@ -20,6 +20,18 @@ Based on the official screenshots and trailers on the [Steam page](https://store
 
 The typefaces are open-licence (SIL OFL) lookalikes: Archivo Expanded, Zen Dots and Share Tech. Longer text uses plain Archivo.
 
+## The splash
+
+An epilepsy warning comes before everything else, in `features/splash`. It is plain on purpose, and not from the game.
+
+- It is a `<dialog>` at the very start of the body, with its own few styles in the head and an inline icon. `scripts/prerender.ts` puts the stylesheet of the page behind it, so the warning is up while the rest is still on its way.
+- Its fonts are the ones of the page, cut down to the letters in `content/warning.ts` and put into the head. That is 4 kB instead of 70, and happens on every build. The dev server uses the whole ones.
+- A script inside the dialog opens it as a modal. That covers the page, and keeps the keyboard, the pointer and screen readers out of it. Without scripts nothing on the page moves, so then it stays closed.
+- It leaves by itself after `READING` in `showing.ts`, counted from when somebody can see it. Escape cuts it short.
+- `client-setup.ts` waits for that before it hydrates, so nothing moves while the warning is up. The scripts load meanwhile. The words fade first, the page starts behind the black, and then the black fades.
+- `data-warned` on the `<html>` says that it's over. It is in the session storage too, so the warning comes once per visit.
+- With reduced motion the liquid stands still anyway, so there is no warning.
+
 ## The train
 
 It is the monorail from the game, redrawn by hand from the side: orange roof, white wall with two thin stripes and a wide one, octagonal windows, a slanted cab at both ends, rubber bellows between the cars, and skirts on orange struts that hang over the beam. None of the game's own files are used.

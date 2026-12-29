@@ -32,6 +32,7 @@ You can configure the project by editing the following files:
 - `src/content/repositories.ts` (for the projects & dots in Stack)
 - `src/content/skills.ts` (for the skills in Stack)
 - `src/content/jobs.ts` (for Jobs)
+- `src/content/warning.ts` (for the epilepsy warning)
 - `src/theme/outfits.ts` (for the outfits & their colors)
 - `src/theme/train.ts` (for the colors of the train)
 
