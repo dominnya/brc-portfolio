@@ -1,23 +1,36 @@
 import { css } from 'styled-system/css';
 
-/** Only as big as its two cells. The name hangs off it. */
+/**
+ * Only as big as its two cells, with the name hanging off it. On phones the name is all there is: a leaning slab like the
+ * outfits have, empty until it is picked.
+ */
 export const dot = css({
   position: {
     base: 'absolute',
-    _small: 'static',
+    _small: 'relative',
   },
-  top: 'var(--y)',
-  left: 'var(--x)',
+  zIndex: {
+    _small: '0',
+  },
+  top: {
+    base: 'var(--y)',
+    _small: 'auto',
+  },
+  left: {
+    base: 'var(--x)',
+    _small: 'auto',
+  },
 
   display: 'flex',
   alignItems: 'center',
-  gap: {
-    _small: '2xs',
-  },
 
   minHeight: '44px',
 
-  padding: '0',
+  paddingBlock: '0',
+  paddingInline: {
+    base: '0',
+    _small: 'md',
+  },
 
   background: 'none',
 
@@ -41,8 +54,49 @@ export const dot = css({
     base: 'pointer',
     _disabled: 'not-allowed',
   },
-  touchAction: 'none',
+  touchAction: {
+    base: 'none',
+    _small: 'manipulation',
+  },
   pointerEvents: 'auto',
+
+  _before: {
+    content: '""',
+    position: 'absolute',
+    zIndex: '-1',
+    inset: '0',
+
+    display: {
+      base: 'none',
+      _small: 'block',
+    },
+
+    backgroundImage: 'linear-gradient({colors.accent}, {colors.accent})',
+    backgroundSize: '0 100%',
+    backgroundRepeat: 'no-repeat',
+
+    // Not a border, because Chrome leaves a seam between one and the paint next to it.
+    boxShadow: 'inset 0 0 0 2px {colors.ink}',
+
+    transform: 'skewX(-14deg)',
+    transition: {
+      _moving: 'background-size 220ms {easings.out}',
+    },
+  },
+
+  _disabled: {
+    _before: {
+      boxShadow: 'inset 0 0 0 2px {colors.rule}',
+    },
+  },
+
+  _pressed: {
+    _before: {
+      backgroundSize: '100% 100%',
+
+      boxShadow: 'none',
+    },
+  },
 });
 
 /** Where the outer cell ends on its way to the side, and how much higher or lower than the middle it is. */
@@ -56,7 +110,10 @@ const name = css.raw({
   },
 
   // An edge in the colour of the page keeps names readable where the golden ring passes behind them.
-  'WebkitTextStroke': '6px {colors.paper}',
+  'WebkitTextStroke': {
+    base: '6px {colors.paper}',
+    _small: '0',
+  },
   'paintOrder': 'stroke fill',
 
   'button:disabled > &': {
@@ -64,7 +121,10 @@ const name = css.raw({
   },
 
   'button[aria-pressed="true"] > &': {
-    color: 'accent',
+    color: {
+      base: 'accent',
+      _small: 'accentInk',
+    },
   },
 });
 

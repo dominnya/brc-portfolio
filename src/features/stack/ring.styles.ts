@@ -19,7 +19,7 @@ export const ring = css(needsJs, {
   width: {
     base: 'min(75% - 60px, 70svh)',
     _medium: 'min(75% - 60px, 500px)',
-    _small: 'min(100%, 360px)',
+    _small: '100%',
   },
   aspectRatio: {
     base: '1',
@@ -32,9 +32,6 @@ export const ring = css(needsJs, {
   },
   marginTop: {
     _small: 'xl',
-  },
-  marginInline: {
-    _small: 'auto',
   },
 
   touchAction: {
@@ -53,8 +50,15 @@ export const spot = css({
     _small: 'auto',
   },
 
+  width: {
+    _small: 'min(100%, 360px)',
+  },
   aspectRatio: {
     _small: '1',
+  },
+
+  marginInline: {
+    _small: 'auto',
   },
 });
 
@@ -101,6 +105,9 @@ export const dots = css({
   flexWrap: {
     _small: 'wrap',
   },
+  rowGap: {
+    _small: 'sm',
+  },
   columnGap: {
     _small: 'md',
   },
@@ -109,6 +116,10 @@ export const dots = css({
 
   marginTop: {
     _small: 'lg',
+  },
+  // Room for the corners that lean out.
+  paddingInline: {
+    _small: '6px',
   },
 
   pointerEvents: {

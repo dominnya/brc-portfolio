@@ -9,6 +9,7 @@
     "build": "bun --bun vite build && bun scripts/prerender.ts",
     "start": "bun src/server/index.ts",
     "codegen": "bun --bun panda codegen --log-level error",
+    "favicon": "bun x realfavicon@0.9.3 generate tools/favicon/icon.svg tools/favicon/settings.json node_modules/.favicon.json public && oxfmt public/site.webmanifest",
     "typecheck": "bun run codegen && tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --deny-warnings --fix",

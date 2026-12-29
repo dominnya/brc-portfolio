@@ -41,14 +41,15 @@ export function Stack(): JSX.Element {
       <div class={styles.text}>
         <h2 id="stack-title">Stack</h2>
         <p class={styles.intro}>
-          These are the tools I reach for most. Connect the dots to find what I built with them.
+          These are the tools I reach for most. <span class={styles.ringOnly}>Connect the dots</span>{' '}
+          <span class={styles.slabsOnly}>Pick a few</span> to find what I built with them.
         </p>
         <div class={styles.live} aria-live="polite">
           <p class={styles.verdict}>{verdict()}</p>
         </div>
         <Wall picks={picks} onPoint={setPointed} />
         <button class={styles.clear} type="button" disabled={!picked().length} onClick={clear}>
-          Clear the dots
+          Clear<span class={styles.ringOnly}> the dots</span>
         </button>
         <Skills />
       </div>

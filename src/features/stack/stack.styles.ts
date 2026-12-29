@@ -48,6 +48,20 @@ export const intro = css(lead, needsJs, {
   },
 });
 
+/** Words about the circle, and what phones say instead: they have slabs, and nothing to connect. */
+export const ringOnly = css({
+  display: {
+    _small: 'none',
+  },
+});
+
+export const slabsOnly = css({
+  display: {
+    base: 'none',
+    _small: 'inline',
+  },
+});
+
 export const live = css(needsJs, {
   order: {
     _small: '2',

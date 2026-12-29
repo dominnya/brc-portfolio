@@ -37,7 +37,7 @@ export function Ring(props: RingProps): JSX.Element {
     props.picks.toggle(name);
   };
 
-  const { tip, start } = createStroke(ring, { ...props.picks, toggle });
+  const { tip, start, click } = createStroke(ring, { ...props.picks, toggle });
 
   const points = createMemo<readonly Point[]>(() => [MIDDLE, ...picked().map(spotOf), ...(tip() ? [tip()!] : [])]);
   const isOn = (name: string): boolean => picked().includes(name);
@@ -53,7 +53,7 @@ export function Ring(props: RingProps): JSX.Element {
       <Trail points={points()} onStart={start} />
       <div class={styles.dots} role="group" aria-label="Technologies">
         <For each={TECHS}>
-          {tech => <Dot tech={tech} on={isOn(tech.name)} dead={isDead(tech.name)} onStart={start} onToggle={toggle} />}
+          {tech => <Dot tech={tech} on={isOn(tech.name)} dead={isDead(tech.name)} onStart={start} onClick={click} />}
         </For>
       </div>
     </div>

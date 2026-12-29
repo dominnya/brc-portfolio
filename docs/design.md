@@ -29,6 +29,11 @@ It is the monorail from the game, redrawn by hand from the side: orange roof, wh
 - Sizes are in units, a thousandth of a car (`--unit` in `work.styles.ts`), so a car keeps its proportions at any width. Phones get a shorter and taller car without doors.
 - Cars with a short name have a grille and a hatch instead of doors, because the name takes their place. The cabs have no doors in the game either.
 
+## The dots
+
+- A press picks a dot right away, so a line can start on it. A dot that is on is only dropped by a whole click, so a line can go on from it too, and a shaky hand can't pick it up again. All of that is in `stack/stroke.ts`.
+- On phones there is no circle to put them around, so they are slabs like the outfits have: empty, filled with paint once picked, and pale when they lead nowhere.
+
 ## The slides
 
 The page goes slide by slide: one per section, and one per job. They are scroll-snap, so the browser does the scrolling, and links, keys, touch and trackpads need no script.
@@ -57,6 +62,7 @@ Everything a visitor reads is in `src/content`.
 - **Repaint the train**: change `src/theme/train.ts`, and the same colours in `src/assets/train/*.svg`.
 - **Tune the liquid**: `src/liquid/constants.ts` for speed and squeeze. The feel of the pointer is in `shaders/flow.glsl` and `stepFlow`.
 - **Add or redraw the graffiti of a project**: everyone has two. Each starts from what the project is or what its name means (korob is a box, cvet is colour and flower), says it with flat shapes, and leaves faces, shine and details out. Most are one of a kind and drawn in `motifs.py`, the constructions for any word are in `abstract.py`. Colours, letters and who gets what are in `projects.py`. All of it is in `tools/sprays`. Run `python square.py name` there, and it writes the squares to `src/assets/pieces`.
+- **Change the favicon**: it is a spray can, drawn in `tools/sprays/icons.py` next to seven others. Run `python icons.py` there for a sheet of them, and `python icons.py name` to choose one. Then `bun run favicon` has [RealFaviconGenerator](https://realfavicongenerator.net/) turn `tools/favicon/icon.svg` into the icons in `public`. The colours and names for home screens are in `tools/favicon/settings.json`. The tags are in `Document.tsx`, and only change when the settings add or drop a kind of icon.
 - **Redraw a company's spray**: change `tools/sprays/styles.py`, then run it and `live.py`. They write the pictures and the outlines the live pieces need.
 
 ## Rules that keep it fast

@@ -2,16 +2,13 @@ import { css } from 'styled-system/css';
 
 /** As big next to the circle as in the game. Whatever is on this scale is in units of 0.273% of the circle. */
 export const cell = css({
+  'display': {
+    _small: 'none',
+  },
   'flex': 'none',
 
-  'width': {
-    base: '15.3cqw',
-    _small: '36px',
-  },
-  'height': {
-    base: '15.3cqw',
-    _small: '36px',
-  },
+  'width': '15.3cqw',
+  'height': '15.3cqw',
   'overflow': 'visible',
 
   'transform': 'rotate(var(--turn))',

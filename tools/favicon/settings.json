@@ -1,0 +1,45 @@
+{
+  "icon": {
+    "desktop": {
+      "regularIconTransformation": {
+        "type": "none",
+        "backgroundColor": "#7263e3",
+        "backgroundRadius": 0,
+        "imageScale": 1,
+        "brightness": 1
+      },
+      "darkIconType": "none",
+      "darkIconTransformation": {
+        "type": "none",
+        "backgroundColor": "#7263e3",
+        "backgroundRadius": 0,
+        "imageScale": 1,
+        "brightness": 1
+      }
+    },
+    "touch": {
+      "transformation": {
+        "type": "background",
+        "backgroundColor": "#7263e3",
+        "backgroundRadius": 0,
+        "imageScale": 0.76,
+        "brightness": 1
+      },
+      "appTitle": "dominnya"
+    },
+    "webAppManifest": {
+      "transformation": {
+        "type": "background",
+        "backgroundColor": "#7263e3",
+        "backgroundRadius": 0,
+        "imageScale": 0.66,
+        "brightness": 1
+      },
+      "name": "dominnya",
+      "shortName": "dominnya",
+      "backgroundColor": "#0a0b08",
+      "themeColor": "#0a0b08"
+    }
+  },
+  "path": "/"
+}
